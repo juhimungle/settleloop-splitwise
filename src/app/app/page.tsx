@@ -259,6 +259,11 @@ export default function AppFlowPage() {
             >
               Read my notes
             </button>
+            <p className="text-xs text-[#464B6B]">
+              <strong>Why AI here:</strong> A non-AI form forces manual fields
+              per bill and misses messy Hinglish notes or partial exclusions; AI
+              structures them while code computes exact paise.
+            </p>
           </div>
         )}
 
