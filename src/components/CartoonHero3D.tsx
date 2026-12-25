@@ -6,13 +6,6 @@ import CartoonFriendsIllustration from "./CartoonHero2D";
 export default function CartoonHero3D() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [osReducedMotion, setOsReducedMotion] = useState(false);
-  const [overrideMotion, setOverrideMotion] = useState(false);
-  const overrideRef = useRef(false);
-
-  useEffect(() => {
-    overrideRef.current = overrideMotion;
-  }, [overrideMotion]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -194,34 +187,25 @@ export default function CartoonHero3D() {
         stage.addEventListener("pointermove", onPointerMove);
         stage.addEventListener("pointerleave", onPointerLeave);
 
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-        setOsReducedMotion(still.matches);
-
         function draw(ms: number) {
-          const paused = still.matches && !overrideRef.current;
-          const t = paused ? 0 : ms / 1000;
+          const t = ms / 1000;
           friends.forEach((f, i) => {
-            f.g.position.y = paused
-              ? 0
-              : Math.abs(Math.sin(t * 2 + i)) * 0.18;
-            f.head.rotation.z = paused
-              ? 0
-              : Math.sin(t * 1.4 + i * 2) * 0.1;
-            f.head.rotation.y = paused ? 0 : pointer * 0.8;
-            const blink = !paused && (t + i * 1.3) % 3.5 < 0.12;
+            f.g.position.y = Math.abs(Math.sin(t * 2 + i)) * 0.18;
+            f.head.rotation.z = Math.sin(t * 1.4 + i * 2) * 0.1;
+            f.head.rotation.y = pointer * 0.8;
+            const blink = (t + i * 1.3) % 3.5 < 0.12;
             f.eyes.forEach((e) => {
               e.scale.y = blink ? 0.15 : 1;
             });
             f.arms[1].rotation.z =
-              i === 2 && !paused ? 2.4 + Math.sin(t * 6) * 0.3 : 0.35;
+              i === 2 ? 2.4 + Math.sin(t * 6) * 0.3 : 0.35;
           });
           bills.forEach((b, i) => {
             b.position.y =
-              (b.userData.y as number) +
-              (paused ? 0 : Math.sin(t * 1.5 + i * 2) * 0.15);
-            b.rotation.y = paused ? 0 : Math.sin(t + i) * 0.6;
+              (b.userData.y as number) + Math.sin(t * 1.5 + i * 2) * 0.15;
+            b.rotation.y = Math.sin(t + i) * 0.6;
           });
-          camera.position.x = paused ? 0 : pointer * 1.6;
+          camera.position.x = pointer * 1.6;
           camera.lookAt(0, 1.6, 0);
           renderer.render(scene, camera);
         }
@@ -269,27 +253,13 @@ export default function CartoonHero3D() {
   }
 
   return (
-    <div className="space-y-1.5">
-      <div
-        ref={stageRef}
-        role="img"
-        aria-label="Three cartoon friends with floating trip bills"
-        className="h-[360px] sm:h-[420px] w-full rounded-[32px] bg-[#DFE1FB] overflow-hidden grid place-items-center text-sm font-medium text-[#464B6B]"
-      >
-        Loading the friends…
-      </div>
-      {osReducedMotion && (
-        <div className="flex items-center justify-between px-2 text-xs text-[#464B6B]">
-          <span>Animation paused (Windows reduced-motion is on)</span>
-          <button
-            type="button"
-            onClick={() => setOverrideMotion((v) => !v)}
-            className="font-semibold text-[#3438B8] underline cursor-pointer"
-          >
-            {overrideMotion ? "Pause animation" : "Play animation"}
-          </button>
-        </div>
-      )}
+    <div
+      ref={stageRef}
+      role="img"
+      aria-label="Three cartoon friends with floating trip bills"
+      className="h-[360px] sm:h-[420px] w-full rounded-[32px] bg-[#DFE1FB] overflow-hidden grid place-items-center text-sm font-medium text-[#464B6B]"
+    >
+      Loading the friends…
     </div>
   );
 }
