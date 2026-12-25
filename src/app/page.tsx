@@ -1,8 +1,18 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import CartoonFriendsIllustration from "@/components/CartoonHero2D";
 
+const CartoonHero3D = dynamic(() => import("@/components/CartoonHero3D"), {
+  ssr: false,
+  loading: () => <CartoonFriendsIllustration />,
+});
+
 export default function LandingPage() {
+  const [use2D, setUse2D] = useState(false);
+
   return (
     <div className="bg-[#F5F6FD] text-[#161A3A]">
       {/* Hero */}
@@ -26,8 +36,17 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="flex-1 basis-[320px]">
-          <CartoonFriendsIllustration />
+        <div className="flex-1 basis-[320px] space-y-2.5">
+          {use2D ? <CartoonFriendsIllustration /> : <CartoonHero3D />}
+          <div className="flex justify-end px-2">
+            <button
+              type="button"
+              onClick={() => setUse2D((v) => !v)}
+              className="text-xs font-medium text-[#464B6B] underline hover:text-[#161A3A] cursor-pointer"
+            >
+              {use2D ? "Switch to 3D scene" : "Use 2D illustration"}
+            </button>
+          </div>
         </div>
       </section>
 

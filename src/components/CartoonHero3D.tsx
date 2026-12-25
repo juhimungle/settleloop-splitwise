@@ -1,225 +1,269 @@
 "use client";
 
-import React, { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import type { Group } from "three";
+import React, { useEffect, useRef, useState } from "react";
+import CartoonFriendsIllustration from "./CartoonHero2D";
 
-function ExpressiveFriend({
-  position,
-  shirtColor,
-  skinColor,
-  hairColor,
-  hasCap = false,
-  hasGlasses = false,
-  hasBackpack = false,
-  phase,
-  reducedMotion,
-  armDirection = 0,
-}: {
-  position: [number, number, number];
-  shirtColor: string;
-  skinColor: string;
-  hairColor: string;
-  hasCap?: boolean;
-  hasGlasses?: boolean;
-  hasBackpack?: boolean;
-  phase: number;
-  reducedMotion: boolean;
-  armDirection?: -1 | 0 | 1;
-}) {
-  const groupRef = useRef<Group>(null);
+export default function CartoonHero3D() {
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [webglFailed, setWebglFailed] = useState(false);
 
-  useFrame(({ clock }) => {
-    if (reducedMotion || !groupRef.current) return;
-    const t = clock.getElapsedTime() + phase;
-    groupRef.current.position.y = position[1] + Math.sin(t * 1.8) * 0.06;
-    groupRef.current.rotation.y = Math.sin(t * 0.85) * 0.14;
-  });
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
 
-  return (
-    <group ref={groupRef} position={position}>
-      {/* Backpack for trip friend */}
-      {hasBackpack && (
-        <mesh position={[-0.18, 0.36, -0.22]}>
-          <boxGeometry args={[0.32, 0.42, 0.2]} />
-          <meshStandardMaterial color="#115e59" roughness={0.6} />
-        </mesh>
-      )}
+    let disposed = false;
+    let observer: ResizeObserver | null = null;
+    let cleanupRenderer: (() => void) | null = null;
 
-      {/* Torso */}
-      <mesh position={[0, 0.34, 0]}>
-        <capsuleGeometry args={[0.25, 0.32, 10, 18]} />
-        <meshStandardMaterial color={shirtColor} roughness={0.5} />
-      </mesh>
+    async function init() {
+      if (!stage) return;
+      try {
+        const THREE = await import("three");
+        if (disposed) return;
 
-      {/* Arms */}
-      <mesh
-        position={[-0.31, 0.36, armDirection === 1 ? 0.1 : 0]}
-        rotation={[0, 0, armDirection === 1 ? 0.5 : 0.35]}
-      >
-        <capsuleGeometry args={[0.075, 0.24, 6, 12]} />
-        <meshStandardMaterial color={skinColor} roughness={0.55} />
-      </mesh>
-      <mesh
-        position={[0.31, 0.36, armDirection === -1 ? 0.1 : 0]}
-        rotation={[0, 0, armDirection === -1 ? -0.5 : -0.35]}
-      >
-        <capsuleGeometry args={[0.075, 0.24, 6, 12]} />
-        <meshStandardMaterial color={skinColor} roughness={0.55} />
-      </mesh>
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
 
-      {/* Head */}
-      <mesh position={[0, 0.88, 0]}>
-        <sphereGeometry args={[0.25, 24, 24]} />
-        <meshStandardMaterial color={skinColor} roughness={0.5} />
-      </mesh>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8fd0, 2.2));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+        sun.position.set(3, 6, 5);
+        sun.castShadow = true;
+        scene.add(sun);
 
-      {/* Hair / Cap */}
-      {hasCap ? (
-        <group position={[0, 1.03, 0]}>
-          <mesh>
-            <sphereGeometry args={[0.255, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial color={shirtColor} roughness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.02, 0.22]} rotation={[0.15, 0, 0]}>
-            <boxGeometry args={[0.32, 0.04, 0.2]} />
-            <meshStandardMaterial color="#115e59" roughness={0.5} />
-          </mesh>
-        </group>
-      ) : (
-        <mesh position={[0, 0.99, -0.03]}>
-          <sphereGeometry args={[0.255, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-          <meshStandardMaterial color={hairColor} roughness={0.65} />
-        </mesh>
-      )}
+        const mat = (c: number) =>
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.65 });
 
-      {/* Expressive Eyes (sclera + pupil) */}
-      <group position={[0, 0.9, 0.215]}>
-        <mesh position={[-0.085, 0, 0]}>
-          <sphereGeometry args={[0.042, 12, 12]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
-        <mesh position={[-0.085, 0, 0.026]}>
-          <sphereGeometry args={[0.022, 10, 10]} />
-          <meshStandardMaterial color="#0f172a" />
-        </mesh>
+        function add(
+          parent: InstanceType<typeof THREE.Object3D>,
+          geo: ConstructorParameters<typeof THREE.Mesh>[0],
+          color: number,
+          x = 0,
+          y = 0,
+          z = 0
+        ) {
+          const m = new THREE.Mesh(geo, mat(color));
+          m.position.set(x, y, z);
+          m.castShadow = true;
+          parent.add(m);
+          return m;
+        }
 
-        <mesh position={[0.085, 0, 0]}>
-          <sphereGeometry args={[0.042, 12, 12]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
-        <mesh position={[0.085, 0, 0.026]}>
-          <sphereGeometry args={[0.022, 10, 10]} />
-          <meshStandardMaterial color="#0f172a" />
-        </mesh>
-      </group>
+        function friend(x: number, shirt: number, skin: number, hair: number) {
+          const g = new THREE.Group();
+          g.position.x = x;
+          add(
+            g,
+            new THREE.CapsuleGeometry(0.48, 0.65, 8, 24),
+            shirt,
+            0,
+            0.8
+          );
+          const head = new THREE.Group();
+          head.position.y = 2.05;
+          g.add(head);
+          add(head, new THREE.SphereGeometry(0.52, 32, 32), skin);
+          add(
+            head,
+            new THREE.SphereGeometry(
+              0.55,
+              32,
+              16,
+              0,
+              Math.PI * 2,
+              0,
+              Math.PI * 0.42
+            ),
+            hair
+          ).rotation.x = -0.35;
 
-      {/* Eyebrows */}
-      <mesh position={[-0.085, 0.97, 0.22]} rotation={[0, 0, 0.1]}>
-        <boxGeometry args={[0.08, 0.018, 0.02]} />
-        <meshStandardMaterial color={hairColor} />
-      </mesh>
-      <mesh position={[0.085, 0.97, 0.22]} rotation={[0, 0, -0.1]}>
-        <boxGeometry args={[0.08, 0.018, 0.02]} />
-        <meshStandardMaterial color={hairColor} />
-      </mesh>
+          const eyes = [-0.18, 0.18].map((ex) =>
+            add(
+              head,
+              new THREE.SphereGeometry(0.065, 16, 16),
+              0x161a3a,
+              ex,
+              0.02,
+              0.49
+            )
+          );
+          add(
+            head,
+            new THREE.TorusGeometry(0.17, 0.03, 8, 24, Math.PI),
+            0x161a3a,
+            0,
+            -0.16,
+            0.48
+          ).rotation.z = Math.PI;
 
-      {/* Glasses */}
-      {hasGlasses && (
-        <group position={[0, 0.9, 0.245]}>
-          <mesh position={[-0.085, 0, 0]}>
-            <torusGeometry args={[0.058, 0.01, 8, 20]} />
-            <meshStandardMaterial color="#0f172a" />
-          </mesh>
-          <mesh position={[0.085, 0, 0]}>
-            <torusGeometry args={[0.058, 0.01, 8, 20]} />
-            <meshStandardMaterial color="#0f172a" />
-          </mesh>
-          <mesh position={[0, 0, 0]}>
-            <boxGeometry args={[0.06, 0.012, 0.012]} />
-            <meshStandardMaterial color="#0f172a" />
-          </mesh>
-        </group>
-      )}
+          const arms = [-1, 1].map((side) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(side * 0.48, 1.25, 0);
+            g.add(pivot);
+            add(
+              pivot,
+              new THREE.CapsuleGeometry(0.12, 0.45, 6, 12),
+              shirt,
+              0,
+              -0.3
+            );
+            add(
+              pivot,
+              new THREE.SphereGeometry(0.14, 16, 16),
+              skin,
+              0,
+              -0.66
+            );
+            pivot.rotation.z = side * 0.35;
+            return pivot;
+          });
 
-      {/* Smile */}
-      <mesh position={[0, 0.8, 0.225]} rotation={[0, 0, Math.PI]}>
-        <torusGeometry args={[0.055, 0.014, 8, 16, Math.PI]} />
-        <meshStandardMaterial color="#7c2d12" />
-      </mesh>
-    </group>
-  );
-}
+          [-0.22, 0.22].forEach((lx) =>
+            add(
+              g,
+              new THREE.CapsuleGeometry(0.14, 0.2, 6, 12),
+              0x161a3a,
+              lx,
+              -0.05
+            )
+          );
+          scene.add(g);
+          return { g, head, eyes, arms };
+        }
 
-function TripBillScene({ reducedMotion }: { reducedMotion: boolean }) {
-  return (
-    <>
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[3, 5, 4]} intensity={1.1} />
-      <directionalLight position={[-3, 2, 2]} intensity={0.4} />
+        const friends = [
+          friend(-1.5, 0x3438b8, 0xf2c29b, 0x2b1b17),
+          friend(0, 0xf08a3c, 0xc98b64, 0x161a3a),
+          friend(1.5, 0x138a7e, 0xe0a87e, 0x5b3320),
+        ];
 
-      <ExpressiveFriend
-        position={[-1.12, -0.25, 0.05]}
-        shirtColor="#0f766e"
-        skinColor="#fdba74"
-        hairColor="#1e293b"
-        hasCap
-        hasBackpack
-        phase={0}
-        reducedMotion={reducedMotion}
-        armDirection={-1}
-      />
+        const floor = new THREE.Mesh(
+          new THREE.CircleGeometry(3, 64),
+          mat(0xc3c7f4)
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.3;
+        floor.receiveShadow = true;
+        scene.add(floor);
 
-      <ExpressiveFriend
-        position={[0, -0.18, -0.28]}
-        shirtColor="#d97706"
-        skinColor="#fed7aa"
-        hairColor="#451a03"
-        phase={1.6}
-        reducedMotion={reducedMotion}
-      />
+        const bills = (
+          [
+            [-2, 3.2, 0x3438b8],
+            [0.1, 3.55, 0xf08a3c],
+            [2, 3.1, 0x138a7e],
+          ] as Array<[number, number, number]>
+        ).map(([x, y, c]) => {
+          const g = new THREE.Group();
+          g.position.set(x, y, -0.2);
+          add(g, new THREE.BoxGeometry(0.62, 0.8, 0.05), 0xffffff);
+          [0.18, 0, -0.18].forEach((ly) =>
+            add(g, new THREE.BoxGeometry(0.4, 0.07, 0.02), c, 0, ly, 0.04)
+          );
+          g.userData.y = y;
+          scene.add(g);
+          return g;
+        });
 
-      <ExpressiveFriend
-        position={[1.12, -0.25, 0.05]}
-        shirtColor="#1e293b"
-        skinColor="#fdba74"
-        hairColor="#0f172a"
-        hasGlasses
-        phase={3.1}
-        reducedMotion={reducedMotion}
-        armDirection={1}
-      />
+        stage.innerHTML = "";
+        renderer.domElement.style.display = "block";
+        stage.appendChild(renderer.domElement);
 
-      {/* Shared Table & Trip Receipt */}
-      <mesh position={[0, -0.45, 0.28]}>
-        <boxGeometry args={[2.2, 0.12, 1.0]} />
-        <meshStandardMaterial color="#e7e2d8" roughness={0.7} />
-      </mesh>
-      <mesh position={[0, -0.34, 0.35]} rotation={[-0.35, 0, 0]}>
-        <boxGeometry args={[0.72, 0.04, 0.52]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.4} />
-      </mesh>
-      <mesh position={[0, -0.31, 0.32]} rotation={[-0.35, 0, 0]}>
-        <boxGeometry args={[0.45, 0.02, 0.06]} />
-        <meshStandardMaterial color="#0f766e" />
-      </mesh>
-    </>
-  );
-}
+        let pointer = 0;
+        const onPointerMove = (e: PointerEvent) => {
+          const r = stage.getBoundingClientRect();
+          pointer = (e.clientX - r.left) / r.width - 0.5;
+        };
+        const onPointerLeave = () => {
+          pointer = 0;
+        };
+        stage.addEventListener("pointermove", onPointerMove);
+        stage.addEventListener("pointerleave", onPointerLeave);
 
-export default function CartoonHero3D({
-  reducedMotion,
-}: {
-  reducedMotion: boolean;
-}) {
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        function draw(ms: number) {
+          const t = still.matches ? 0 : ms / 1000;
+          friends.forEach((f, i) => {
+            f.g.position.y = still.matches
+              ? 0
+              : Math.abs(Math.sin(t * 2 + i)) * 0.18;
+            f.head.rotation.z = still.matches
+              ? 0
+              : Math.sin(t * 1.4 + i * 2) * 0.1;
+            f.head.rotation.y = still.matches ? 0 : pointer * 0.8;
+            const blink = !still.matches && (t + i * 1.3) % 3.5 < 0.12;
+            f.eyes.forEach((e) => {
+              e.scale.y = blink ? 0.15 : 1;
+            });
+            f.arms[1].rotation.z =
+              i === 2 && !still.matches ? 2.4 + Math.sin(t * 6) * 0.3 : 0.35;
+          });
+          bills.forEach((b, i) => {
+            b.position.y =
+              (b.userData.y as number) +
+              (still.matches ? 0 : Math.sin(t * 1.5 + i * 2) * 0.15);
+            b.rotation.y = still.matches ? 0 : Math.sin(t + i) * 0.6;
+          });
+          camera.position.x = still.matches ? 0 : pointer * 1.6;
+          camera.lookAt(0, 1.6, 0);
+          renderer.render(scene, camera);
+        }
+
+        function resize() {
+          if (!stage) return;
+          const w = stage.clientWidth || 320;
+          const h = stage.clientHeight || 360;
+          renderer.setSize(w, h);
+          camera.aspect = w / h;
+          camera.position.set(0, 2.4, Math.max(8, 8.2 / camera.aspect));
+          camera.updateProjectionMatrix();
+        }
+
+        observer = new ResizeObserver(() => {
+          resize();
+          draw(performance.now());
+        });
+        observer.observe(stage);
+        resize();
+        renderer.setAnimationLoop(draw);
+
+        cleanupRenderer = () => {
+          stage.removeEventListener("pointermove", onPointerMove);
+          stage.removeEventListener("pointerleave", onPointerLeave);
+          renderer.setAnimationLoop(null);
+          renderer.dispose();
+        };
+      } catch {
+        if (!disposed) setWebglFailed(true);
+      }
+    }
+
+    void init();
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      cleanupRenderer?.();
+    };
+  }, []);
+
+  if (webglFailed) {
+    return <CartoonFriendsIllustration />;
+  }
+
   return (
     <div
-      className="h-72 sm:h-80 w-full rounded-2xl overflow-hidden border border-[#E7E2D8] bg-gradient-to-b from-[#FFFDF9] to-[#ECFDF5]"
-      aria-label="Interactive 3D cartoon scene of three friends back from a trip sorting out bills"
+      ref={stageRef}
+      role="img"
+      aria-label="Three cartoon friends with floating trip bills"
+      className="h-[360px] sm:h-[420px] w-full rounded-[32px] bg-[#DFE1FB] overflow-hidden grid place-items-center text-sm font-medium text-[#464B6B]"
     >
-      <Canvas camera={{ position: [0, 0.78, 3.65], fov: 42 }}>
-        <TripBillScene reducedMotion={reducedMotion} />
-      </Canvas>
+      Loading the friends…
     </div>
   );
 }
