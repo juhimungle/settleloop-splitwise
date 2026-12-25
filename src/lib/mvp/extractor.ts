@@ -198,8 +198,7 @@ export async function extractGroupExpenses(
         body: JSON.stringify({
           model: groqModel,
           temperature: 0.1,
-          max_tokens: 700,
-          response_format: { type: "json_object" },
+          max_tokens: 1200,
           messages: [
             { role: "system", content: MVP_SYSTEM_PROMPT },
             { role: "user", content: masked.maskedText },

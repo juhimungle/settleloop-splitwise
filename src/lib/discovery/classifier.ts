@@ -74,8 +74,7 @@ async function callGroq(
     body: JSON.stringify({
       model,
       temperature: 0.1,
-      max_tokens: 450,
-      response_format: { type: "json_object" },
+      max_tokens: 1200,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: `Classify this feedback:\n\n${maskedText}` },
