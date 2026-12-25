@@ -31,7 +31,7 @@ const HANDLE_REGEX = /(^|\s)@[a-zA-Z0-9_]{2,30}\b/g;
 
 // Common patterns where a person's capitalized first name is attached to a debt/payment verb
 const NAME_MONEY_CONTEXT_REGEX =
-  /\b([Ff]rom|[Tt]o|[Ww]ith|[Bb]y|[Aa]sk|[Aa]sked|[Rr]emind|[Rr]eminded|[Pp]aid|[Oo]wes|[Oo]we)\s+([A-Z][a-z]{2,15})\b/g;
+  /\b([Ff]rom|[Tt]o|[Ww]ith|[Bb]y|[Aa]sk|[Aa]sked|[Rr]emind|[Rr]eminded|[Pp]aid|[Oo]wes|[Oo]we)\s+([A-Z][a-z]{2,15}(?:\s+[A-Z][a-z]{1,15})?)\b/g;
 
 const NON_NAME_WORDS = new Set([
   "Splitwise",
@@ -114,7 +114,8 @@ export function maskPersonalData(input: string): MaskResult {
   text = text.replace(
     NAME_MONEY_CONTEXT_REGEX,
     (match, verb: string, candidate: string) => {
-      if (NON_NAME_WORDS.has(candidate)) {
+      const firstWord = candidate.split(/\s+/)[0];
+      if (NON_NAME_WORDS.has(firstWord)) {
         return match;
       }
       count += 1;

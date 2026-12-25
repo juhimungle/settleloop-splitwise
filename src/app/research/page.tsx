@@ -161,12 +161,12 @@ export default function ResearchPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Phase 2: Metric Decomposition, Research &amp; Problem Definition
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+          Metric Decomposition, User Research &amp; Problem Definition
         </h1>
-        <p className="text-sm text-slate-600">
-          Break down the 7-day settlement metric, run non-leading interviews,
-          log real notes (never invented), and approve the target problem.
+        <p className="mt-1 text-sm sm:text-base text-slate-600">
+          Breaking down the 7-day settlement metric, running non-leading
+          interviews, and validating the core problem from real responses.
         </p>
       </div>
 
@@ -375,7 +375,7 @@ export default function ResearchPage() {
       {/* 4. Candidate Problem Statements */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
         <h2 className="font-semibold text-slate-900">
-          4. Candidate Problem Statements (Choose &amp; Approve to Unlock Phase 3)
+          4. Candidate Problem Statements
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {CANDIDATE_PROBLEMS.map((p) => {

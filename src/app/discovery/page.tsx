@@ -798,7 +798,7 @@ export default function DiscoveryPage() {
               </h2>
               <p className="text-xs text-slate-600">
                 Label items blind before revealing AI outputs. Agreement and
-                failure modes are computed in code for your AI Evidence Log.
+                failure modes are computed in code.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

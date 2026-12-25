@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeSettlementPlan } from "../settlement-math";
 import { extractExpensesFallback } from "../extractor";
+import { maskPersonalData } from "@/lib/discovery/masker";
 
 describe("MVP Paise Settlement Math", () => {
   it("handles uneven splits in integer paise without rounding drift", () => {
@@ -19,24 +20,38 @@ describe("MVP Paise Settlement Math", () => {
     expect(plan.transfers.length).toBe(2);
   });
 
-  it("credits outside UPI payments accurately", () => {
+  it("Goa example equal three-way split: Member B owes Rs 1,000 (Rs 700 to Me, Rs 300 to Member A)", () => {
     const plan = computeSettlementPlan(
       [
         {
           id: "e1",
           title: "Hotel",
-          amountInr: 3000,
+          amountInr: 4200,
           paidBy: "Me",
+          splitAmong: ["Me", "Member A", "Member B"],
+        },
+        {
+          id: "e2",
+          title: "Cab",
+          amountInr: 1800,
+          paidBy: "Member A",
+          splitAmong: ["Me", "Member A", "Member B"],
+        },
+        {
+          id: "e3",
+          title: "Dinner",
+          amountInr: 1500,
+          paidBy: "Member B",
           splitAmong: ["Me", "Member A", "Member B"],
         },
       ],
       [{ from: "Member A", to: "Me", amountInr: 1000, note: "GPay" }]
     );
 
-    const memberA = plan.ledgers.find((l) => l.member === "Member A");
-    expect(memberA?.netBalanceInr).toBe(0);
+    expect(plan.totalSpendInr).toBe(7500);
     expect(plan.transfers).toEqual([
-      { from: "Member B", to: "Me", amountInr: 1000 },
+      { from: "Member B", to: "Me", amountInr: 700 },
+      { from: "Member B", to: "Member A", amountInr: 300 },
     ]);
   });
 
@@ -56,7 +71,20 @@ describe("MVP Paise Settlement Math", () => {
   });
 });
 
-describe("MVP Deterministic Fallback Extractor", () => {
+describe("MVP Pre-LLM PII Masking & Fallback Extractor", () => {
+  it("hides a realistic Indian name and phone number before storage or LLM call", () => {
+    const raw =
+      "Goa trip: paid 2400 with Vikram Sharma, call 9820411223 or send to vikram.s@okaxis";
+    const masked = maskPersonalData(raw);
+
+    expect(masked.maskedText).not.toContain("Vikram");
+    expect(masked.maskedText).not.toContain("9820411223");
+    expect(masked.maskedText).not.toContain("vikram.s@okaxis");
+    expect(masked.maskedText).toContain("[PERSON]");
+    expect(masked.maskedText).toContain("[PHONE]");
+    expect(masked.maskedText).toContain("[UPI_ID]");
+  });
+
   it("extracts Hinglish expenses and flags exclusion ambiguities", () => {
     const out = extractExpensesFallback(
       "Goa trip: Me paid 2000 hotel, Member A already sent 500 on GPay, Member B didn't eat."

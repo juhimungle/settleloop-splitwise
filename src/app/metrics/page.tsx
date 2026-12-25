@@ -3,69 +3,89 @@ import { AlertTriangle, CheckSquare, ShieldCheck, Target } from "lucide-react";
 
 export default function MetricsPage() {
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Phase 5 &amp; 6: User Testing Script, Success Metrics &amp; Risks
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+          Success Metrics &amp; Risks
         </h1>
-        <p className="text-sm text-slate-600">
-          Measurement framework for 7-day settlement, structured LLM output
-          accuracy, group-harm guardrails, and solution risks.
+        <p className="mt-1 text-sm sm:text-base text-slate-600">
+          How we measure 7-day settlement, verify AI extraction accuracy against
+          hand-checked ground truth, and mitigate group-level risks.
         </p>
       </div>
 
       {/* North Star & Metrics */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-2xl border border-[#E7E2D8] bg-white p-6 space-y-4">
         <div className="flex items-center gap-2 font-semibold text-slate-900">
           <Target className="h-5 w-5 text-teal-700" />
           Success Metrics Framework
         </div>
-        <div className="rounded-lg bg-teal-50 border border-teal-200 p-4 text-sm text-teal-950">
-          <strong>North Star Metric:</strong> Percentage of shared expenses
-          fully settled within 7 days of being added (every participant&apos;s
-          share paid in-app or marked paid outside).
+        <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 text-sm text-teal-950 space-y-1">
+          <p>
+            <strong>North Star Metric:</strong> Percentage of shared expenses
+            fully settled within 7 days of being added (every participant&apos;s
+            share paid in-app or marked paid outside).
+          </p>
+          <p>
+            <strong>Solution Outcome Metric:</strong>{" "}
+            <strong>% of wrap-ups fully paid within 7 days</strong> (all
+            participant shares marked paid).
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-[#FAF8F5] text-xs uppercase text-slate-600">
               <tr>
-                <th className="px-4 py-2.5">Level</th>
-                <th className="px-4 py-2.5">Metric &amp; Definition</th>
-                <th className="px-4 py-2.5">Rationale</th>
+                <th className="px-4 py-3">Level</th>
+                <th className="px-4 py-3">Metric &amp; Definition</th>
+                <th className="px-4 py-3">Rationale</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               <tr>
+                <td className="px-4 py-3 font-semibold">Outcome</td>
+                <td className="px-4 py-3">
+                  <strong>% of wrap-ups fully paid within 7 days</strong> (all
+                  shares marked paid)
+                </td>
+                <td className="px-4 py-3 text-slate-600">
+                  Directly tracks whether a group wrap-up actually closes every
+                  participant&apos;s share within the 7-day target.
+                </td>
+              </tr>
+              <tr>
                 <td className="px-4 py-3 font-semibold">Leading</td>
                 <td className="px-4 py-3">
                   Wrap-up completion rate (% of messy inputs reaching a verified
-                  settlement plan in &lt;60s) &amp; &ldquo;Mark Settled Outside&rdquo; rate
+                  transfer plan in &lt;60s) &amp; &ldquo;Mark Paid Outside&rdquo; rate
                 </td>
                 <td className="px-4 py-3 text-slate-600">
-                  Measures whether AI structuring + outside UPI crediting
-                  removes the friction before day 7.
+                  Measures whether outside UPI/cash reconciliation removes
+                  stalled balances early.
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-3 font-semibold">AI Accuracy</td>
                 <td className="px-4 py-3">
-                  Zod schema pass rate (target 100%), clarifying-question
-                  relevance, and 0 LLM arithmetic errors (100% code math)
+                  Exact-match accuracy on <strong>payer</strong>,{" "}
+                  <strong>amount</strong>, and <strong>participants</strong>{" "}
+                  compared against answers checked by hand (a valid JSON format
+                  alone does not count as correct), plus 0 arithmetic errors
                 </td>
                 <td className="px-4 py-3 text-slate-600">
-                  Prevents balance distrust; users won&apos;t settle if numbers
-                  look wrong.
+                  Ensures users can trust the numbers; schema-valid but wrong
+                  payer/split data would break settlement trust.
                 </td>
               </tr>
               <tr>
                 <td className="px-4 py-3 font-semibold">Guardrail</td>
                 <td className="px-4 py-3">
-                  Unmasked PII rate = 0 · Automated nudge count = 0 · Dispute /
-                  manual-edit rate after copying summary
+                  Unmasked PII rate = 0 · Automated nudge count = 0 · Manual
+                  edit / dispute rate after sharing summary
                 </td>
                 <td className="px-4 py-3 text-slate-600">
-                  Detects if the solution creates new arguments, privacy leaks,
-                  or social friction for the group.
+                  Detects if the tool creates privacy leaks, social friction, or
+                  new arguments for the group.
                 </td>
               </tr>
             </tbody>
@@ -74,7 +94,7 @@ export default function MetricsPage() {
       </section>
 
       {/* Risks & Mitigations */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-2xl border border-[#E7E2D8] bg-white p-6 space-y-4">
         <div className="flex items-center gap-2 font-semibold text-slate-900">
           <AlertTriangle className="h-5 w-5 text-amber-700" />
           Key Risks &amp; Mitigations
@@ -82,61 +102,56 @@ export default function MetricsPage() {
         <div className="grid gap-3 sm:grid-cols-2 text-xs sm:text-sm">
           {[
             [
-              "LLM misreads Hinglish splits or partial exclusions",
-              "Zod schema validation + explicit clarifying question + editable 'Mark Settled' toggles + deterministic paise math in code.",
+              "The organiser uses the app, but the people who owe still don't act",
+              "Without automated reminders or incentives, give the organiser a neutral, audit-ready wrap-up card (showing exact item math and outside payments already credited) that lowers social awkwardness when shared once in the group's existing chat, plus a 1-tap 'Mark paid outside' view so payers see zero ambiguity.",
+            ],
+            [
+              "AI misreads Hinglish splits or partial exclusions",
+              "Measure payer, amount, and participant accuracy against hand-checked scenarios; show an editable Step 2 review + clarifying question + deterministic paise math in code.",
             ],
             [
               "Users paste real names, phone numbers, or UPI IDs",
-              "Deterministic pre-LLM PII masker strips UPI IDs, phones, emails, IFSC, and name patterns before storage or API calls.",
+              "Deterministic pre-LLM PII masker strips UPI IDs, phones, emails, IFSC, and name patterns before storage or any LLM call.",
             ],
             [
-              "Free-tier LLM rate limits (429) during mentor testing",
-              "Groq → Gemini → deterministic non-AI fallback ladder ensures the MVP always returns a valid settlement plan.",
-            ],
-            [
-              "Group-harm risk: copied summary feels pushy",
-              "Neutral, transparent wording focused on shared verification—never guilt-tripping or automated.",
+              "Free-tier LLM rate limits (429) during testing",
+              "Groq → Gemini → deterministic non-AI fallback ladder ensures the tool always returns a valid settlement plan.",
             ],
           ].map(([risk, mit]) => (
             <div
               key={risk}
-              className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-1"
+              className="rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-4 space-y-1.5"
             >
               <div className="font-semibold text-slate-900">{risk}</div>
-              <div className="text-slate-600">{mit}</div>
+              <div className="text-slate-600 leading-relaxed">{mit}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* 3-User Testing Script */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+      <section className="rounded-2xl border border-[#E7E2D8] bg-white p-6 space-y-3">
         <div className="flex items-center gap-2 font-semibold text-slate-900">
           <CheckSquare className="h-5 w-5 text-teal-700" />
-          Phase 5: Test Script for 3 Real Target Users
+          Usability Test Script (3 Target Users)
         </div>
         <ol className="list-decimal pl-5 space-y-2 text-sm text-slate-700">
           <li>
-            Ask the user to recall a real group expense from the last 3 months
-            (without sharing real names, phone numbers, or UPI IDs).
+            Ask the participant to recall a real group expense from the last 3
+            months (without sharing real names, phone numbers, or UPI IDs).
           </li>
           <li>
-            Have them type or paste those messy notes into the MVP on mobile and
-            observe whether they reach a verified settlement plan in under 60
-            seconds.
+            Have them enter those notes on a phone and observe whether they
+            reach a verified transfer plan in under 60 seconds.
           </li>
           <li>
             Ask: &ldquo;Do you trust these numbers? Would you feel comfortable
-            sharing this wrap-up with your group, and what would you change?&rdquo;
-          </li>
-          <li>
-            Record only what they actually did and said in your Evidence Log
-            (status: <em>Not collected yet</em> until tested).
+            sharing this summary with your group, and what would you change?&rdquo;
           </li>
         </ol>
         <div className="flex items-center gap-2 text-xs text-slate-500 pt-1">
           <ShieldCheck className="h-4 w-4 text-teal-700" />
-          Never invent user test results.
+          Usability test observations: <strong>Not collected yet.</strong>
         </div>
       </section>
     </div>
