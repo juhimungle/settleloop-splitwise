@@ -199,12 +199,12 @@ export default function ResearchPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+    <div className="mx-auto max-w-[1112px] px-6 py-8 space-y-8 text-[#161A3A]">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+        <h1 className="font-display text-3xl sm:text-[40px] font-bold text-[#161A3A]">
           Metric Decomposition, User Research &amp; Problem Definition
         </h1>
-        <p className="mt-1 text-sm sm:text-base text-slate-600">
+        <p className="mt-2 text-base text-[#464B6B]">
           Breaking down the 7-day settlement metric, running non-leading
           interviews, and validating the core problem from real responses.
         </p>

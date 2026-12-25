@@ -369,14 +369,14 @@ export default function DiscoveryPage() {
   const isEmpty = !funnel || funnel.collected === 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
+    <div className="mx-auto max-w-[1112px] px-6 py-8 space-y-6 text-[#161A3A]">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="font-display text-3xl sm:text-[40px] font-bold text-[#161A3A]">
             AI Discovery Engine
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#464B6B]">
             Public feedback analysis for shared expenses settled within 7 days ·
             Storage:{" "}
             <span className="font-medium text-slate-800">

@@ -2,13 +2,18 @@
 
 :root {
   color-scheme: light;
-  --bg-warm: #faf8f5;
-  --surface: #ffffff;
-  --border-sand: #e7e2d8;
-  --primary-teal: #0f766e;
-  --primary-teal-hover: #115e59;
-  --accent-amber: #d97706;
-  --ink: #1e293b;
+  --ink: #161a3a;
+  --ink-muted: #464b6b;
+  --primary: #3438b8;
+  --primary-hover: #232680;
+  --bg-page: #f5f6fd;
+  --bg-soft: #dfe1fb;
+  --border-soft: #c3c7f4;
+  --orange: #f08a3c;
+  --orange-ink: #a84b0c;
+  --teal: #138a7e;
+  --teal-soft: #e3f4f1;
+  --teal-ink: #0c6b61;
 }
 
 html {
@@ -16,8 +21,60 @@ html {
 }
 
 body {
-  background-color: var(--bg-warm);
+  background-color: var(--bg-page);
   color: var(--ink);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes hop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+.animate-bob-1 {
+  animation: bob 2.4s ease-in-out infinite alternate;
+}
+.animate-bob-2 {
+  animation: bob 2s ease-in-out 0.5s infinite alternate;
+}
+.animate-bob-3 {
+  animation: bob 2.8s ease-in-out 0.2s infinite alternate;
+}
+
+.animate-hop-1 {
+  animation: hop 0.5s ease-in-out infinite alternate;
+}
+.animate-hop-2 {
+  animation: hop 0.5s ease-in-out 0.15s infinite alternate;
+}
+.animate-hop-3 {
+  animation: hop 0.5s ease-in-out 0.3s infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bob-1,
+  .animate-bob-2,
+  .animate-bob-3,
+  .animate-hop-1,
+  .animate-hop-2,
+  .animate-hop-3 {
+    animation: none !important;
+  }
 }

@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-space-grotesk",
+});
+
 export const metadata: Metadata = {
-  title: "SettleLoop — Calm 7-Day Group Expense Closure",
+  title: "SettleLoop — Trip’s over. Now sort the money.",
   description:
-    "Turn messy trip, flatmate, or lunch notes into verified splits and neutral wrap-up summaries—without awkward reminders.",
+    "Paste your messy notes in English or Hinglish. Check the details, then see exactly who pays whom and why.",
 };
 
 export default function RootLayout({
@@ -14,51 +27,42 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#FAF8F5] text-slate-800 antialiased flex flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#E7E2D8] bg-[#FAF8F5]/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-3.5">
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+      <body className="min-h-screen bg-[#F5F6FD] text-[#161A3A] antialiased flex flex-col">
+        <header className="w-full">
+          <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-4 px-6 py-6">
             <Link
               href="/"
-              className="flex items-center gap-2.5 font-bold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded-lg"
+              className="font-display text-2xl font-bold text-[#161A3A] no-underline hover:opacity-90"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white shadow-sm">
-                SL
-              </span>
-              <span className="text-lg tracking-tight">SettleLoop</span>
+              SettleLoop
             </Link>
 
             <nav
               aria-label="Primary navigation"
-              className="flex items-center gap-3 sm:gap-5 text-sm font-medium"
+              className="flex items-center gap-4 sm:gap-6 text-sm font-medium"
             >
               <Link
-                href="/#how-it-works"
-                className="hidden sm:inline-block text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                How it works
-              </Link>
-              <Link
                 href="/discovery"
-                className="hidden md:inline-block text-slate-600 hover:text-slate-900 transition-colors"
+                className="hidden sm:inline-block text-[#464B6B] hover:text-[#161A3A] transition-colors"
               >
                 Discovery
               </Link>
               <Link
                 href="/research"
-                className="hidden md:inline-block text-slate-600 hover:text-slate-900 transition-colors"
+                className="hidden sm:inline-block text-[#464B6B] hover:text-[#161A3A] transition-colors"
               >
                 Research
               </Link>
               <Link
                 href="/metrics"
-                className="hidden md:inline-block text-slate-600 hover:text-slate-900 transition-colors"
+                className="hidden sm:inline-block text-[#464B6B] hover:text-[#161A3A] transition-colors"
               >
                 Metrics
               </Link>
               <Link
                 href="/app"
-                className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 transition"
+                className="rounded-full bg-[#161A3A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#232680] transition-colors"
               >
                 Try it free
               </Link>
@@ -68,31 +72,24 @@ export default function RootLayout({
 
         <main className="flex-1">{children}</main>
 
-        <footer className="border-t border-[#E7E2D8] bg-white/80">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
-            <div className="space-y-1">
-              <p className="font-semibold text-slate-800">
-                SettleLoop — Independent Student Concept
-              </p>
-              <p>
-                Not affiliated with, endorsed by, or branded as Splitwise. Never
-                moves money, holds credentials, or contacts anyone.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-4 font-medium">
-              <Link href="/app" className="hover:text-teal-800 underline">
-                Try it free
-              </Link>
-              <Link href="/discovery" className="hover:text-teal-800 underline">
-                Discovery
-              </Link>
-              <Link href="/research" className="hover:text-teal-800 underline">
-                Research
-              </Link>
-              <Link href="/metrics" className="hover:text-teal-800 underline">
-                Metrics
-              </Link>
-            </div>
+        <footer className="px-6 py-8 text-center text-sm text-[#464B6B]">
+          <p>
+            Independent student concept. Not affiliated with, endorsed by or
+            branded as Splitwise.
+          </p>
+          <div className="mt-2 flex justify-center gap-5 text-xs">
+            <Link href="/app" className="text-[#3438B8] hover:text-[#232680] underline">
+              App
+            </Link>
+            <Link href="/discovery" className="text-[#3438B8] hover:text-[#232680] underline">
+              Discovery
+            </Link>
+            <Link href="/research" className="text-[#3438B8] hover:text-[#232680] underline">
+              Research
+            </Link>
+            <Link href="/metrics" className="text-[#3438B8] hover:text-[#232680] underline">
+              Metrics
+            </Link>
           </div>
         </footer>
       </body>
