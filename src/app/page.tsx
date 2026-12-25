@@ -17,7 +17,7 @@ export default function LandingPage() {
     <div className="bg-[#F5F6FD] text-[#161A3A]">
       {/* Hero */}
       <section className="mx-auto max-w-[1160px] px-6 pt-10 pb-16 sm:pb-20 flex flex-wrap items-center gap-12">
-        <div className="flex-1 basis-[320px] flex flex-col items-start gap-6">
+        <div className="flex-1 basis-[320px] w-full min-w-0 flex flex-col items-start gap-6">
           <h1 className="font-display text-4xl sm:text-[60px] font-bold leading-[1.08] tracking-tight text-[#161A3A]">
             Trip’s over. Now sort the money.
           </h1>
@@ -36,7 +36,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="flex-1 basis-[320px] space-y-2.5">
+        <div className="flex-1 basis-[320px] w-full min-w-0 space-y-2.5">
           {use2D ? <CartoonFriendsIllustration /> : <CartoonHero3D />}
           <div className="flex justify-end px-2">
             <button

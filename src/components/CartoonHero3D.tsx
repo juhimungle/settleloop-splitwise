@@ -171,6 +171,9 @@ export default function CartoonHero3D() {
 
         stage.innerHTML = "";
         renderer.domElement.style.display = "block";
+        renderer.domElement.style.width = "100%";
+        renderer.domElement.style.height = "100%";
+        renderer.domElement.style.maxWidth = "100%";
         stage.appendChild(renderer.domElement);
 
         let pointer = 0;
