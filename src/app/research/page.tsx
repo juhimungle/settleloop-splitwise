@@ -54,6 +54,7 @@ const INTERVIEW_QUESTIONS = [
 export default function ResearchPage() {
   const [store, setStore] = useState<ResearchStoreData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -72,14 +73,33 @@ export default function ResearchPage() {
 
   const loadResearch = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch("/api/research", { cache: "no-store" });
+      const res = await fetch("/api/research", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`Research API returned HTTP ${res.status}`);
+      }
       const json = (await res.json()) as ResearchStoreData;
       setStore(json);
       if (json.customProblemStatement) {
         setCustomProblem(json.customProblemStatement);
       }
+    } catch (err) {
+      const isAbort = err instanceof Error && err.name === "AbortError";
+      setLoadError(
+        isAbort
+          ? "Loading Research timed out. The server may be waking up."
+          : err instanceof Error
+          ? err.message
+          : "Failed to load research data."
+      );
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, []);
@@ -151,15 +171,35 @@ export default function ResearchPage() {
 
   if (loading && !store) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-600 gap-2">
-        <Loader2 className="h-5 w-5 animate-spin" />
-        Loading Research Workspace...
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 flex flex-col items-center justify-center text-slate-600 gap-3">
+        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <p className="text-sm font-medium">Loading Research Workspace...</p>
+      </div>
+    );
+  }
+
+  if (loadError && !store) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 py-16">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 space-y-3">
+          <h1 className="text-lg font-bold text-rose-950">
+            Could not load Research Workspace
+          </h1>
+          <p className="text-sm text-rose-900">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => void loadResearch()}
+            className="rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
           Metric Decomposition, User Research &amp; Problem Definition

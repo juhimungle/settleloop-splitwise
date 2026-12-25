@@ -69,6 +69,7 @@ export default function DiscoveryPage() {
   const [tab, setTab] = useState<TabId>("overview");
   const [data, setData] = useState<DiscoveryApiResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [bannerMsg, setBannerMsg] = useState<{
     type: "ok" | "error";
@@ -101,8 +102,17 @@ export default function DiscoveryPage() {
 
   const loadState = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch("/api/discovery", { cache: "no-store" });
+      const res = await fetch("/api/discovery", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`Discovery API returned HTTP ${res.status}`);
+      }
       const json = (await res.json()) as DiscoveryApiResponse;
       setData(json);
 
@@ -111,12 +121,17 @@ export default function DiscoveryPage() {
         map[l.itemId] = l;
       }
       setDraftLabels(map);
-    } catch {
-      setBannerMsg({
-        type: "error",
-        text: "Failed to load discovery state.",
-      });
+    } catch (err) {
+      const isAbort = err instanceof Error && err.name === "AbortError";
+      setLoadError(
+        isAbort
+          ? "Loading the Discovery Engine timed out. The server may be waking up."
+          : err instanceof Error
+          ? err.message
+          : "Failed to load discovery state."
+      );
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, []);
@@ -322,9 +337,30 @@ export default function DiscoveryPage() {
 
   if (loading && !data) {
     return (
-      <div className="flex items-center justify-center py-20 text-slate-600 gap-2">
-        <Loader2 className="h-5 w-5 animate-spin" />
-        Loading Discovery Engine...
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 flex flex-col items-center justify-center text-slate-600 gap-3">
+        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <p className="text-sm font-medium">Loading Discovery Engine...</p>
+      </div>
+    );
+  }
+
+  if (loadError && !data) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 sm:px-6 py-16">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 space-y-3">
+          <h1 className="text-lg font-bold text-rose-950">
+            Could not load Discovery Engine
+          </h1>
+          <p className="text-sm text-rose-900">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => void loadState()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-800"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
@@ -333,7 +369,7 @@ export default function DiscoveryPage() {
   const isEmpty = !funnel || funnel.collected === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

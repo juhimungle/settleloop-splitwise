@@ -382,45 +382,57 @@ export default function GuidedToolPage() {
             {expenses.map((exp) => (
               <div
                 key={exp.id}
-                className="grid gap-2 sm:grid-cols-12 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3"
+                className="grid gap-2.5 sm:grid-cols-12 rounded-xl border border-[#E7E2D8] bg-[#FAF8F5] p-3"
               >
-                <input
-                  aria-label="Expense title"
-                  value={exp.title}
-                  onChange={(e) => updateExpense(exp.id, { title: e.target.value })}
-                  className="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
-                />
-                <input
-                  aria-label="Amount in INR"
-                  type="number"
-                  min={0}
-                  value={exp.amountInr}
-                  onChange={(e) =>
-                    updateExpense(exp.id, {
-                      amountInr: Math.max(0, Number(e.target.value) || 0),
-                    })
-                  }
-                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold"
-                />
-                <input
-                  aria-label="Paid by"
-                  value={exp.paidBy}
-                  onChange={(e) => updateExpense(exp.id, { paidBy: e.target.value })}
-                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
-                />
-                <input
-                  aria-label="Split among (comma separated)"
-                  value={exp.splitAmong.join(", ")}
-                  onChange={(e) =>
-                    updateExpense(exp.id, {
-                      splitAmong: e.target.value
-                        .split(",")
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                  className="sm:col-span-4 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
-                />
+                <label className="sm:col-span-4 text-[11px] font-medium text-slate-600">
+                  <span className="block sm:hidden mb-1">Item</span>
+                  <input
+                    aria-label="Expense title"
+                    value={exp.title}
+                    onChange={(e) => updateExpense(exp.id, { title: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900"
+                  />
+                </label>
+                <label className="sm:col-span-2 text-[11px] font-medium text-slate-600">
+                  <span className="block sm:hidden mb-1">Amount (₹)</span>
+                  <input
+                    aria-label="Amount in INR"
+                    type="number"
+                    min={0}
+                    value={exp.amountInr}
+                    onChange={(e) =>
+                      updateExpense(exp.id, {
+                        amountInr: Math.max(0, Number(e.target.value) || 0),
+                      })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900"
+                  />
+                </label>
+                <label className="sm:col-span-2 text-[11px] font-medium text-slate-600">
+                  <span className="block sm:hidden mb-1">Paid by</span>
+                  <input
+                    aria-label="Paid by"
+                    value={exp.paidBy}
+                    onChange={(e) => updateExpense(exp.id, { paidBy: e.target.value })}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  />
+                </label>
+                <label className="sm:col-span-4 text-[11px] font-medium text-slate-600">
+                  <span className="block sm:hidden mb-1">Split among</span>
+                  <input
+                    aria-label="Split among (comma separated)"
+                    value={exp.splitAmong.join(", ")}
+                    onChange={(e) =>
+                      updateExpense(exp.id, {
+                        splitAmong: e.target.value
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                  />
+                </label>
               </div>
             ))}
           </div>
